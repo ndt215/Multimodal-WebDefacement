@@ -119,7 +119,7 @@ git clone https://github.com/<tai-khoan-cua-ban>/<ten-repo>.git
 cd <ten-repo>
 
 # 2. Khởi tạo môi trường ảo Python (khuyên dùng)
-python -m venv venv
+py -m venv venv
 
 # Kích hoạt môi trường ảo:
 # Trên Windows (PowerShell):
@@ -138,24 +138,29 @@ pip install -r requirements.txt
 
 ## 🖥️ Hướng Dẫn Chạy Hệ Thống
 
-Dự án cung cấp **2 cách chạy** tùy theo nhu cầu:
-1. **Chế độ 1**: Chạy API Backend + Chrome Extension để bảo vệ trình duyệt theo thời gian thực.
-2. **Chế độ 2**: Chạy Giao diện Web tương tác (Gradio) để kiểm thử độc lập từng tệp HTML và hình ảnh.
-
----
-
-### Cách 1: Chạy Giám Sát Thời Gian Thực (FastAPI + Chrome Extension)
-
 #### Bước 1: Khởi động API Server
-Chạy lệnh sau tại thư mục gốc của dự án:
 
+1. Đảm bảo bạn đã **kích hoạt môi trường ảo (`venv`)** ở bước cài đặt trên:
 ```bash
-python Demo_Model/api_server.py
+cd <thu muc cai venv>
+
+# Kích hoạt môi trường ảo:
+# Trên Windows (PowerShell):
+venv\Scripts\Activate.ps1
+# Trên Windows (cmd):
+venv\Scripts\activate.bat
+# Trên Linux / macOS:
+source venv/bin/activate
 ```
-*Hoặc di chuyển vào thư mục `Demo_Model` rồi chạy:*
+  Trong thư mục `Demo_Model/` đã có sẵn 2 file trọng số mô hình:
+   - `resnet50_vision_finetuned.pth`
+   - `dom_model_finetuned.pkl`
+
+2. Chạy lệnh sau tại thư mục gốc của dự án:
+
 ```bash
 cd Demo_Model
-python api_server.py
+py api_server.py
 ```
 
 Khi khởi động thành công, màn hình sẽ hiển thị:
@@ -165,10 +170,6 @@ INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
-> [!NOTE]
-> Bạn có thể mở trình duyệt truy cập tài liệu Swagger UI tự động tại: `http://127.0.0.1:8000/docs`.
-
----
 
 #### Bước 2: Cài đặt Extension vào Trình duyệt
 
