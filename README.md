@@ -65,43 +65,17 @@ Dự án này triển khai giải pháp phát hiện Web Defacement thông minh 
         └─────────────────────────────┘                 └─────────────────────────────┘
 ```
 
----
-
-## 🧬 Chi Tiết 15 Đặc Trưng Nhánh DOM (HTML Features)
-
-Nhánh DOM trích xuất 15 đặc trưng từ mã nguồn trang web để phân loại qua mô hình **XGBoost**:
-
-| STT | Tên Đặc Trưng | Mô Tả Ý Nghĩa |
-|:---:|:---|:---|
-| 1 | `max_depth` | Chiều sâu tối đa của cây cấu trúc DOM HTML. |
-| 2 | `has_title` | Kiểm tra trang web có thẻ `<title>` hợp lệ hay không (1/0). |
-| 3 | `title_len` | Độ dài ký tự tiêu đề trang web. |
-| 4 | `kw_title` | Phát hiện từ khóa deface nhóm 1 (`hacked`, `defaced`, `pwned`,...) trong tiêu đề. |
-| 5 | `kw_meta` | Phát hiện từ khóa deface nhóm 1 trong thẻ `<meta>`. |
-| 6 | `kw_body` | Phát hiện từ khóa deface nhóm 1 trong nội dung phần `<body>`. |
-| 7 | `ratio_text_html` | Tỷ lệ giữa độ dài văn bản hiển thị và tổng độ dài mã nguồn HTML. |
-| 8 | `ratio_script_tags` | Tỷ lệ số thẻ `<script>` trên tổng số thẻ HTML. |
-| 9 | `ratio_a_tags` | Tỷ lệ số thẻ liên kết `<a>` trên tổng số thẻ HTML. |
-| 10 | `ratio_img_tags` | Tỷ lệ số thẻ hình ảnh `<img>` trên tổng số thẻ HTML. |
-| 11 | `kw2_title` | Phát hiện từ khóa deface nhóm 2 (`team`, `ghost`, `root`, `blackhat`,...) trong tiêu đề. |
-| 12 | `kw2_meta` | Phát hiện từ khóa deface nhóm 2 trong thẻ `<meta>`. |
-| 13 | `kw2_body` | Phát hiện từ khóa deface nhóm 2 trong nội dung phần `<body>`. |
-| 14 | `title_by` | Dấu hiệu hacker xưng danh (`by`, `hacked by`, `pwned by`) trong tiêu đề. |
-| 15 | `has_contact` | Dấu hiệu thông tin liên hệ hacker (`telegram`, `t.me`, `discord`, `email`, `@`,...). |
-
----
-
 ## ⚖️ Cơ Chế Adaptive Late Fusion Giải Quyết Xung Đột
 
 Thuật toán kết hợp quyết định thích ứng (**Adaptive Late Fusion**) tự động xử lý các tình huống khó nhằn:
 
-1. **Xung đột 1: Vision báo nguy hiểm cao (>70%), nhưng DOM báo rất an toàn (<25%)**:
-   - *Trường hợp A (Giao diện tối bình thường)*: Không có từ khóa hacker mạnh và số thẻ HTML $\ge 15$ $\rightarrow$ Hệ thống nhận diện đây là website Dark Theme / Hacker Style hợp pháp $\rightarrow$ **Ưu tiên DOM** ($W_{\text{vision}} = 0.25, W_{\text{dom}} = 0.75$).
-   - *Trường hợp B (Deface bằng banner ảnh)*: Trang có quá ít thẻ HTML ($< 15$) $\rightarrow$ Nghi vấn hacker xóa sạch DOM và chỉ chèn 1 ảnh deface $\rightarrow$ **Ưu tiên Vision** ($W_{\text{vision}} = 0.75, W_{\text{dom}} = 0.25$).
-2. **Xung đột 2: Vision bị đánh lừa (<40%), nhưng DOM phát hiện bất thường (>60%)**:
-   - Kẻ tấn công ẩn giấu nội dung trực quan hoặc giao diện chưa tải hết nhưng mã nguồn chứa dấu vết deface $\rightarrow$ **Ưu tiên DOM** ($W_{\text{vision}} = 0.25, W_{\text{dom}} = 0.75$).
+1. **Xung đột 1: Vision báo nguy hiểm cao , nhưng DOM báo rất an toàn**:
+   - *Trường hợp A (Giao diện tối bình thường)*: Không có từ khóa hacker mạnh và số thẻ HTML $\ge 15$ $\rightarrow$ Hệ thống nhận diện đây là website Dark Theme / Hacker Style hợp pháp $\rightarrow$ **Ưu tiên DOM**.
+   - *Trường hợp B (Deface bằng banner ảnh)*: Trang có quá ít thẻ HTML ($< 15$) $\rightarrow$ Nghi vấn hacker xóa sạch DOM và chỉ chèn 1 ảnh deface $\rightarrow$ **Ưu tiên Vision** .
+2. **Xung đột 2: Vision bị đánh lừa, nhưng DOM phát hiện bất thường**:
+   - Kẻ tấn công ẩn giấu nội dung trực quan hoặc giao diện chưa tải hết nhưng mã nguồn chứa dấu vết deface $\rightarrow$ **Ưu tiên DOM**.
 3. **Trường hợp Đồng thuận hoặc Mức độ trung bình**:
-   - Hai nhánh phân bổ tỷ lệ cân bằng ($W_{\text{vision}} = 0.50, W_{\text{dom}} = 0.50$).
+   - Hai nhánh phân bổ tỷ lệ cân bằng.
 
 ---
 
@@ -119,12 +93,10 @@ Extension_Web_Defaced/
 │
 ├── Demo_Model/                     # Backend API & Giao diện thử nghiệm AI
 │   ├── api_server.py               # FastAPI Backend Endpoint (/scan) cho Extension
-│   ├── app_fusion_demo.py          # Ứng dụng Web Demo tương tác bằng Gradio
-│   ├── resnet50_vision_best.pth    # Trọng số mô hình thị giác ResNet-50 (~96.5 MB)
-│   └── dom_model_best.pkl          # Trọng số mô hình XGBoost & danh sách 15 features
+│   ├── resnet50_vision_finetuned.pth    # Trọng số mô hình thị giác ResNet-50 (~96.5 MB)
+│   └── dom_model_finetuned.pkl          # Trọng số mô hình XGBoost & danh sách 15 features
 │
 ├── requirements.txt                # Danh sách thư viện Python cần cài đặt
-├── .gitignore                      # Cấu hình bỏ qua các tệp không cần thiết khi git push
 └── README.md                       # Hướng dẫn chi tiết dự án
 ```
 
@@ -225,25 +197,6 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 ---
 
-### Cách 2: Chạy Giao Diện Web Thử Nghiệm Tương Tác (Gradio UI)
-
-Nếu bạn muốn kiểm tra thử một hình ảnh chụp màn hình bất kỳ hoặc một tệp HTML cụ thể mà không cần mở trình duyệt quét trực tiếp:
-
-```bash
-python Demo_Model/app_fusion_demo.py
-```
-
-Truy cập giao diện tại:
-👉 **`http://127.0.0.1:7860`**
-
-**Các tính năng trên giao diện Gradio:**
-- 📸 **Tải ảnh chụp màn hình**: Kéo thả ảnh định dạng `.png` hoặc `.jpg`.
-- 📄 **Tải mã nguồn HTML**: Upload file `.html` hoặc dán trực tiếp chuỗi HTML.
-- 🎚️ **Thanh trượt Trọng số (Late Fusion Sliders)**: Cho phép tinh chỉnh thủ công tỷ lệ đóng góp của nhánh Vision và nhánh DOM từ `0.0` đến `1.0`.
-- 🚀 **Nút "CHẠY QUÉT DỰ ĐOÁN"**: Trả về nhãn đánh giá tổng thể (Benign vs Defaced) và báo cáo phân tích chi tiết.
-
----
-
 ## 📡 Tài Liệu API Reference (`POST /scan`)
 
 FastAPI cung cấp endpoint chính để tiếp nhận dữ liệu từ Extension hoặc các client ngoại vi.
@@ -277,38 +230,6 @@ FastAPI cung cấp endpoint chính để tiếp nhận dữ liệu từ Extensio
 
 ---
 
-## ⚠️ Lưu Ý Quan Trọng Khi Đẩy Dự Án Lên GitHub (Git LFS)
-
-Trong thư mục `Demo_Model/` có tệp trọng số mô hình:
-- **`resnet50_vision_best.pth`**: Dung lượng xấp xỉ **~96.5 MB**.
-
-GitHub có chính sách cảnh báo với tệp trên 50MB và chặn (reject) các tệp vượt quá 100MB. Để đẩy mã nguồn lên GitHub mượt mà và an toàn nhất, bạn nên sử dụng **Git LFS (Large File Storage)**:
-
-```bash
-# 1. Cài đặt Git LFS trên máy (nếu chưa có)
-# Windows: tải từ https://git-lfs.com hoặc dùng choco/winget: winget install GitHub.GitLFS
-# Ubuntu/Debian: sudo apt install git-lfs
-
-# 2. Khởi tạo Git LFS trong thư mục dự án
-git lfs install
-
-# 3. Khai báo theo dõi các tệp trọng số lớn
-git lfs track "*.pth"
-git lfs track "*.pkl"
-
-# 4. Thêm tệp cấu hình gitattributes
-git add .gitattributes
-
-# 5. Commit và đẩy mã nguồn lên GitHub
-git add .
-git commit -m "feat: init multimodal web defacement detection with chrome extension"
-git branch -M main
-git remote add origin https://github.com/<username>/<repo-name>.git
-git push -u origin main
-```
-
----
-
 ## 🛠️ Công Nghệ Sử Dụng (Technologies & Libraries)
 
 | Thành Phần | Công Nghệ / Thư Viện | Mục Đích Sử Dụng |
@@ -319,17 +240,6 @@ git push -u origin main
 | **API Server** | `FastAPI`, `Uvicorn`, `Pydantic` | Cung cấp RESTful API hiệu năng cao |
 | **Interactive UI** | `Gradio` | Giao diện web trực quan cho người dùng thử nghiệm |
 | **Browser Extension**| `Chrome Manifest V3`, `JavaScript` | Chụp màn hình, trích xuất DOM & hiển thị cảnh báo |
-
----
-
-## 🤝 Đóng Góp & Phát Triển (Contributing)
-
-Mọi đóng góp, báo cáo lỗi (issues) và đề xuất cải tiến (pull requests) đều được hoan nghênh:
-1. Fork dự án.
-2. Tạo nhánh tính năng mới (`git checkout -b feature/AmazingFeature`).
-3. Commit các thay đổi (`git commit -m 'Add some AmazingFeature'`).
-4. Đẩy lên nhánh của bạn (`git push origin feature/AmazingFeature`).
-5. Mở một Pull Request trên GitHub.
 
 ---
 
